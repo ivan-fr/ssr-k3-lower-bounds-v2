@@ -1,0 +1,14 @@
+# Lean build artifacts
+lean/.lake/
+lean/axioms.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS / LaTeX noise
+.DS_Store
+*.aux
+*.log
+*.out
+*.swp

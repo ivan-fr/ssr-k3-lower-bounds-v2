@@ -1,0 +1,941 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+
+\title[Sharp Lower Bounds and Exponent-Breaking for Sum-of-Square-Roots]{%
+Sharp Lower Bounds, Universal Parseval Separation, and Structural Exponent-Breaking for the Sum-of-Square-Roots Problem ($k = 3$ and General $k$)}
+
+\author{Ivan Besevic}
+\address{ESIEE-IT, France}
+\email{ivan.besevic@edu.esiee-it.fr}
+\date{November 28, 2026}
+\thanks{ORCID: \href{https://orcid.org/0009-0004-4124-1465}{0009-0004-4124-1465}. All theorems in this paper are machine-checked in Lean 4.36.0 with zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide} (relying strictly on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).}
+
+\subjclass[2020]{Primary 11J25, 11Y16; Secondary 68Q25, 68V20}
+\keywords{Sum-of-Square-Roots problem, separation bounds, conjugate product optimization, Parseval identity, 2-adic norm divisibility, Galois subfield collapse, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+Let $r(n, k)$ denote the minimum positive value of
+$\bigl|\sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j}\bigr|$
+over integers $1 \le a_i, b_j \le n$.
+We establish four lower-bound theorems (together with their universal even-parity
+$2$-adic refinements) for $r(n, 3)$ and general $r(n, k)$, all completely formalized
+in Lean~4.36.0 with zero axioms beyond the standard kernel foundations:
+\begin{enumerate}
+  \item \textbf{Exact $k = 3$ Global Extremum, All-$n$ Floor, and Even-Parity Boost.}
+  We resolve the exact global maximum of the normalized 31-conjugate product
+  $\Phi_3(u, v)$ on the equal-sum cube $\{u, v \in [0, 1]^3 : \sum u_i = \sum v_j\}$,
+  proving $\Phi_3(u, v) \le \Phi_3(s^*) \in (5979.83, 5980)$ (attained uniquely
+  at $u = (s^*, s^*, s^*)$, $v = (3s^* - 2, 1, 1)$, where $s^* \in (0.7809236, 0.7809237)$
+  is the unique root in $(2/3, 1)$ of $504 s^5 - 1920 s^4 + 2491 s^3 - 1409 s^2 + 344 s - 28 = 0$).
+  Combining this with a perturbation transfer and complete Hamming-distance degeneracy
+  elimination yields the unconditional all-$n$ lower bound
+  $r(n, 3) \ge \frac{1}{5981} n^{-31/2}$ for every $n \ge 1$
+  (more than $2.21 \times 10^{20}$ times sharper than the classical half-norm / BFMS
+  bound $6^{-31} n^{-31/2}$) together with the sharp asymptotic floor
+  $r(n, 3) \ge (\Phi_3(s^*) + 2.2 \times 10^7 n^{-16})^{-1} n^{-31/2}$ for all $n \ge 3$.
+  Moreover, whenever $a_1 + a_2 + a_3 \equiv b_1 + b_2 + b_3 \pmod{2}$, we prove that
+  $2^{16} = 65\,536$ divides the degree-16 algebraic norm $M_3$, boosting the floor to
+  $|\Delta| \ge \frac{65536}{5981} n^{-31/2} > 10.95\, n^{-31/2}$
+  ($1.45 \times 10^{25}\times$ sharper than $6^{-31} n^{-31/2}$).
+
+  \item \textbf{Universal All-$k$ Parseval--AM--GM Bound and $2^{2^{2k-2}}$-Parity Boost.}
+  Using the exact Walsh--Parseval identity over all $2^{2k-1}$ conjugates, pure-polynomial
+  half-norm integrality, and strong-induction Hamming halving for degenerate instances, we
+  prove that for every $k \ge 2$ and every $n \ge 1$,
+  \[
+    r(n, k) \;\ge\; \frac{1}{\sqrt{e}} \, (2k n)^{-(2^{2k-2} - 1/2)}
+    \;=\; \frac{1}{\sqrt{e}} \, (2k)^{-(2^{2k-2} - 1/2)} \, n^{-(2^{2k-2} - 1/2)},
+  \]
+  which halves the exponent of $2k$ in the classical half-norm / BFMS bound
+  $(2k)^{-(2^{2k-1}-1)}$ $n^{-(2^{2k-2}-1/2)}$, yielding a doubly-exponential improvement
+  factor of $(2k)^{2^{2k-2}-1/2}/\sqrt{e}$ ($\approx 6.99 \times 10^{11}\times$ at $k = 3$
+  and $1.35 \times 10^{57}\times$ at $k = 4$).
+  Furthermore, via a universal $2$-adic integrality theorem, whenever
+  $\sum_{i=1}^k a_i \equiv \sum_{j=1}^k b_j \pmod{2}$, the integer $2^{2^{2k-2}}$ divides the
+  half-norm, cancelling the factor of $2$ inside $2k$ to give
+  \[
+    |\Delta| \;\ge\; \sqrt{\frac{2}{e}} \, (k n)^{-(2^{2k-2} - 1/2)},
+  \]
+  beating the classical half-norm constant by $\sqrt{2/e} \, (4k)^{2^{2k-2} - 1/2}$.
+
+  \item \textbf{Clustered / Spread-$L$ Exponent-Breaking Theorem.}
+  When all six integers lie in a window $[m, m + L]$ ($m \ge 1$, $L \ge 1$, $n = m + L$),
+  we prove that every one of the $9$ inner conjugate factors satisfies $|A_i^2 - B_j^2| \le 6 L$
+  unconditionally, yielding $|\Delta| \ge 3^{-12} \cdot 6^{-10} \cdot n^{-13/2} L^{-9}$
+  (and $|\Delta| \ge 64 \cdot 3^{-22} \cdot n^{-13/2} L^{-9}$ under even parity).
+  This breaks the generic $-31/2$ exponent by $9$ full powers of $n$ at bounded spread
+  $L = O(1)$ ($\Omega(n^{-13/2})$) and by $4.5$ powers at $L = O(\sqrt{n})$ ($\Omega(n^{-11})$).
+  For general $k \ge 2$, we prove the exact Vandermonde count of collapsed inner factors,
+  $N_{\mathrm{small}}(k) = \frac{1}{2}\binom{2k}{k} - \mathbf{1}_{2 \mid k} \frac{1}{4}\binom{k}{k/2}^2 - 1$.
+
+  \item \textbf{Universal All-$k$ Galois Exponent-Halving Theorem.}
+  For every $k \ge 2$, whenever any non-empty even-cardinality subset $S$ of the $2k$
+  integers has square product $\prod_{x \in S} c_x = d^2$, we prove via elementary
+  $\Z[X]$ polynomial splitting (zero Galois theory) that the half-norm factors into two
+  integer quarter-norms of degree $2^{2k-2}$, halving the algebraic degree and reducing
+  the separation exponent of $n$ from $-(2^{2k-2} - \frac{1}{2})$ to
+  $-(2^{2k-3} - \frac{1}{2})$ (for $k = 3$: from $-31/2$ to $-15/2$). Under even parity,
+  $2^{2^{2k-3}}$ divides the quarter-norm ($256\times$ boost at $k = 3$), sharpening the
+  base constant from $(2k, 2k+2)$ to $(k, k+1)$ with prefactor $\sqrt{2/e}$.
+\end{enumerate}
+\end{abstract}
+
+\maketitle
+
+%-------------------------------------------------------------------------------
+\section{Introduction}
+%-------------------------------------------------------------------------------
+
+The \emph{Sum-of-Square-Roots} (SSR) problem asks to determine the sign of
+\[
+  \Delta \;=\; \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j},
+  \qquad a_i, b_j \in \{1, 2, \dots, n\}.
+\]
+Despite its elementary statement, deciding the sign of $\Delta$ in polynomial time
+remains one of the most celebrated open problems in computational geometry and numerical
+complexity, standing at the core of Euclidean shortest paths, Delaunay triangulations,
+and the complexity class $\mathsf{PosSLP}$ \cite{GGJ76,ABKPM09,BFMS00,QianWang06}.
+A central quantitative measure of the precision required to resolve the sign of $\Delta$
+is the \emph{separation function}
+\[
+  r(n, k) \;:=\; \min\left\{ \left|\sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j}\right| > 0
+    \;:\; 1 \le a_i, b_j \le n \right\}.
+\]
+
+On the upper-bound side, Qian and Wang \cite{QianWang06} constructed instances showing
+$r(n, k) = O(n^{-2k+3/2})$, which was recently improved to $r(n, k) = O(n^{-2k+1/2})$ for
+every $k \ge 2$ in \cite{Besevic2026SSR} (where also the sharp $k = 2$ lower bounds
+$r(n, 2) \ge \frac{1}{4} n^{-7/2}$ and $r(n, 2) \ge \frac{8}{27} n^{-7/2}$ for $n \ge 15$
+were formalized in Lean~4).
+On the lower-bound side, applying the root-separation framework of Burnikel, Fleischer,
+Mehlhorn, and Schirra (BFMS \cite{BFMS00}) to the degree-$2^{2k-1}$ half-norm of $\Delta$
+(exploiting the $\pm \Delta$ sign symmetry, which already halves the raw $2^{2k}$ DAG
+degree) and bounding each of the $2^{2k-1} - 1$ companion conjugates pointwise by
+$2k\sqrt{n}$ gives the classical half-norm / BFMS bound
+\begin{equation}\label{eq:bfms}
+  r(n, k) \;\ge\; (2k\sqrt{n})^{-(2^{2k-1} - 1)}
+  \;=\; (2k)^{-(2^{2k-1} - 1)} \, n^{-(2^{2k-2} - 1/2)},
+\end{equation}
+which evaluates to $4^{-7} n^{-7/2}$ at $k = 2$,
+\[
+  r(n, 3) \;\ge\; 6^{-31} \, n^{-31/2} \;\approx\; 7.54 \times 10^{-25} \, n^{-31/2}
+\]
+at $k = 3$, and $8^{-127} n^{-127/2}$ at $k = 4$.
+In Remark~5.1 of \cite{Besevic2026SSR}, a numerical exploration of the 31-conjugate
+product $\Phi_3$ suggested that the true $k = 3$ root-separation constant should be on
+the order of $1.67 \times 10^{-4} n^{-31/2}$, an improvement of twenty orders of magnitude
+over \eqref{eq:bfms}, but left both the global optimization of $\Phi_3$ and the handling
+of degenerate ($M_3 = 0$) and near-equal-sum perturbations completely open.
+
+\medskip
+\noindent\textbf{Contributions.}
+In this paper we completely settle the $k = 3$ conjugate-product optimization problem and
+establish three general-$k$ structural theorems (with universal even-parity $2$-adic
+boosts) that systematically sharpen both the leading constant and, in structured regimes,
+the separation exponent of $r(n, k)$:
+\begin{itemize}
+  \item \textbf{Theorem~\ref{thm:phi3-max} \& Theorem~\ref{thm:k3-main} (Exact $k = 3$
+  Extremum, All-$n$ Floor, and Parity Boost):}
+  We determine the exact global maximum of the 31-conjugate functional $\Phi_3(u, v)$ on
+  the equal-sum cube $[0, 1]^6$ via an algebraic $t_i = u_i(S - u_i)$ collapse, a pure
+  Lean-kernel 1,047-leaf exact-integer interval tree for $S \in [396/256, 2]$, and pure
+  AM--GM run-collapse reducing $S \in [2, 3]$ to an explicit 1D quintic critical point
+  $s^* \in (0.7809236, 0.7809237)$ with $\Phi_3(s^*) \approx 5979.85945798 < 5980$.
+  This yields $r(n, 3) \ge \frac{1}{5981} n^{-31/2}$ for \emph{all} $n \ge 1$
+  ($> 2.21 \times 10^{20}\times$ over \eqref{eq:bfms}), the exact asymptotic floor
+  $(\Phi_3(s^*) + 2.2 \times 10^7 n^{-16})^{-1} n^{-31/2}$ for $n \ge 3$, and a
+  $2^{16} = 65\,536$-fold divisibility boost whenever
+  $a_1 + a_2 + a_3 \equiv b_1 + b_2 + b_3 \pmod{2}$ ($> 10.95\, n^{-31/2}$, i.e.,
+  $1.45 \times 10^{25}\times$ over \eqref{eq:bfms}).
+
+  \item \textbf{Theorem~\ref{thm:allk-parseval} \& Theorem~\ref{thm:allk-even} (Universal
+  All-$k$ Parseval--AM--GM Bound and $2^{2^{2k-2}}$-Parity Boost):}
+  Replacing the crude pointwise conjugate bound $|\Delta_\sigma| \le 2k\sqrt{n}$ by the
+  exact Parseval identity $\sum_\sigma \Delta_\sigma^2 = 2^{2k-1}\sum (a_i + b_j)$ and
+  AM--GM cuts the constant exponent of $2k$ in \eqref{eq:bfms} in half (from
+  $2^{2k-1} - 1$ to $2^{2k-2} - \frac{1}{2}$) for \emph{every} $k \ge 2$, beating
+  \eqref{eq:bfms} by $(2k)^{2^{2k-2} - 1/2}/\sqrt{e}$ ($\approx 6.99 \times 10^{11}\times$
+  at $k = 3$ and $1.35 \times 10^{57}\times$ at $k = 4$).
+  Moreover, whenever $\sum a_i \equiv \sum b_j \pmod{2}$, our universal $2$-adic
+  divisibility theorem shows $2^{2^{2k-2}} \mid N_{\mathrm{half}}$, sharpening the bound
+  to $|\Delta| \ge \sqrt{2/e} \, (k n)^{-(2^{2k-2} - 1/2)}$ and boosting the improvement
+  over \eqref{eq:bfms} to $\sqrt{2/e} \, (4k)^{2^{2k-2} - 1/2}$
+  ($4.58 \times 10^{16}\times$ at $k = 3$, $2.48 \times 10^{76}\times$ at $k = 4$).
+
+  \item \textbf{Theorem~\ref{thm:spread}, Corollary~\ref{cor:spread-even}, \&
+  Proposition~\ref{prop:spread-count} (Spread-$L$ Exponent-Breaking):}
+  When $a_i, b_j \in [m, m + L]$ with $n = m + L$, all $9$ inner factors of $M_3$ collapse
+  from $O(n)$ to $|A_i^2 - B_j^2| \le 6 L$ unconditionally for all $m, L \ge 1$, breaking
+  the $-31/2$ exponent to $\Omega(n^{-13/2} L^{-9})$ (saving $9$ full powers of $n$ at
+  $L = O(1)$, with an additional $2^{16}$-fold boost under even parity). We also prove the
+  exact general-$k$ collapsed-factor count
+  $N_{\mathrm{small}}(k) = \frac{1}{2}\binom{2k}{k} - \mathbf{1}_{2\mid k}\frac{1}{4}\binom{k}{k/2}^2 - 1$.
+
+  \item \textbf{Theorem~\ref{thm:subfield} \& Corollary~\ref{cor:subfield-even} (Universal
+  All-$k$ Galois Exponent-Halving and Parity Boost):}
+  Whenever any non-empty \emph{even-cardinality} subset $S$ of the $2k$ integers has a
+  square product $\prod_{x \in S} c_x = d^2$, the half-norm splits into two integer
+  quarter-norms of degree $2^{2k-2}$, halving the algebraic degree and reducing the
+  worst-case separation exponent of $n$ from $-(2^{2k-2} - \frac{1}{2})$ to
+  $-(2^{2k-3} - \frac{1}{2})$ for every $k \ge 2$ (for $k = 3$: from $-31/2$ to $-15/2$).
+  Under even parity, $2^{2^{2k-3}}$ divides the quarter-norm, boosting the constant by an
+  additional $2^{2^{2k-3}}$ ($256\times$ at $k = 3$). We also note why odd-size square
+  subsets do not halve the exponent (because $-I$ no longer lies in the Galois group).
+\end{itemize}
+
+\begin{remark}[Scope and Comparison with Upper Bounds]\label{rem:scope}
+The unconditional bounds of Theorems~\ref{thm:k3-main} and~\ref{thm:allk-parseval} retain
+the classical half-norm exponent $-(2^{2k-2} - \frac{1}{2})$ ($-31/2$ at $k = 3$): their
+gain over \eqref{eq:bfms} lies in sharp (and at $k = 3$, asymptotically exact for the
+norm method) leading constants rather than an unconditional exponent improvement.
+A wide gap remains between the generic norm exponent $-(2^{2k-2} - \frac{1}{2})$ and the
+constructive upper bound $r(n, k) = O(n^{-2k + 1/2})$ ($O(n^{-11/2})$ at $k = 3$) of
+\cite{Besevic2026SSR}. Theorems~\ref{thm:spread} and~\ref{thm:subfield} strictly break
+the generic exponent in structured regimes (clustered inputs and multiplicative square
+relations), though neither structured exponent is known to be optimal.
+\end{remark}
+
+Every theorem, lemma, and numerical bound in this paper has been formally verified in
+Lean~4.36.0 (\texttt{SSRK3}) with zero \texttt{sorry}, zero \texttt{admit}, and zero
+\texttt{native\_decide}; Table~\ref{tab:lean-map} in Section~\ref{sec:formalization}
+maps every result to its verified Lean identifier.
+
+%-------------------------------------------------------------------------------
+\section{Degree-16 Algebraic Norm, Even-Parity Boost, and Degeneracy Elimination}
+%-------------------------------------------------------------------------------
+
+For integers $a_1, a_2, a_3, b_1, b_2, b_3 \in \N$, define the four signed triples
+\begin{align*}
+  A_0 &= \sqrt{a_1} + \sqrt{a_2} + \sqrt{a_3}, &
+  A_1 &= \sqrt{a_1} + \sqrt{a_2} - \sqrt{a_3}, \\
+  A_2 &= \sqrt{a_1} - \sqrt{a_2} + \sqrt{a_3}, &
+  A_3 &= -\sqrt{a_1} + \sqrt{a_2} + \sqrt{a_3},
+\end{align*}
+and analogously $B_0, B_1, B_2, B_3$ for $(b_1, b_2, b_3)$, with $\Delta = A_0 - B_0$.
+The degree-16 algebraic half-norm is
+\begin{equation}\label{eq:M3-def}
+  M_3(a, b) \;:=\; \prod_{i=0}^3 \prod_{j=0}^3 \bigl(A_i^2 - B_j^2\bigr).
+\end{equation}
+
+\begin{lemma}[Integrality and Even-Parity $2^{16}$-Divisibility]\label{lem:M3-int}
+For all $a_1, a_2, a_3, b_1, b_2, b_3 \in \N$:
+\begin{enumerate}
+  \item $M_3(a, b) \in \Z$.
+  \item If $a_1 + a_2 + a_3 \equiv b_1 + b_2 + b_3 \pmod{2}$, then $2^{16} = 65\,536$ divides $M_3(a, b)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $s_a = a_1 + a_2 + a_3$, $q_a = a_1 a_2 + a_2 a_3 + a_3 a_1$, $p_a = a_1 a_2 a_3$, and
+similarly $(s_b, q_b, p_b)$.
+Direct algebraic expansion shows that $A_0, A_1, A_2, A_3$ are the four roots of the
+biquadratic polynomial
+\[
+  P_a(X) \;=\; \bigl(X^2 - s_a\bigr)^2 - 4 q_a - 8\sqrt{p_a}\, X,
+\]
+and hence
+\[
+  \prod_{i=0}^3 \bigl(X - A_i^2\bigr) \;=\; \bigl((X - s_a)^2 - 4 q_a\bigr)^2 - 64 p_a X.
+\]
+Setting $Y = X - s_a$ shifts the inner polynomial to $G_a(Y) = (Y^2 - 4 q_a)^2 - 64 p_a (Y + s_a) \in \Z[Y]$.
+Letting $d = s_b - s_a$, $t_j = B_j^2 - s_b$ satisfies the identical quartic equation
+$(t_j^2 - 4 q_b)^2 = 64 p_b (t_j + s_b)$ for $j = 0, 1, 2, 3$.
+Therefore
+\[
+  M_3(a, b) \;=\; \prod_{j=0}^3 G_a(t_j + d),
+\]
+which is a symmetric polynomial with integer coefficients in the roots $t_0, t_1, t_2, t_3$
+of the monic integer quartic $(T^2 - 4 q_b)^2 - 64 p_b (T + s_b) = 0$.
+Expanding $G_a(t_j + d)$ in powers of $t_j$ and reducing via the elementary symmetric
+polynomials $e_1 = 0$, $e_2 = -8 q_b$, $e_3 = 64 p_b$, $e_4 = 16 q_b^2 - 64 p_b s_b$
+produces an explicit integer formula for $M_3(a, b)$.
+
+For part~(2), observe that $e_1 = 0$, $2^2 \mid e_2$, $2^3 \mid e_3$, and $2^4 \mid e_4$,
+so each root $t_j$ behaves with $2$-adic valuation at least $1$: substituting
+$t_j = 2 w_j$ yields the monic integer quartic
+\[
+  w^4 - 2 q_b w^2 - 8 p_b w + (q_b^2 - 4 p_b s_b) \;=\; 0,
+\]
+whose roots $w_0, w_1, w_2, w_3$ are algebraic integers!
+When $s_a \equiv s_b \pmod{2}$, write $d = s_b - s_a = 2 k$ ($k \in \Z$).
+Then $t_j + d = 2(w_j + k)$, so every factor pulls out $2^4 = 16$:
+\begin{align*}
+  G_a(t_j + d) &\;=\; \bigl(4(w_j + k)^2 - 4 q_a\bigr)^2 - 64 p_a\bigl(2(w_j + k) + s_a\bigr) \\
+  &\;=\; 16 \Bigl[\bigl((w_j + k)^2 - q_a\bigr)^2 - 4 p_a\bigl(2(w_j + k) + s_a\bigr)\Bigr].
+\end{align*}
+Multiplying over $j = 0, 1, 2, 3$ yields $M_3(a, b) = 16^4 \prod_{j=0}^3 H(w_j) = 65\,536 \cdot N$,
+where $N = \prod_{j=0}^3 H(w_j) \in \Z$ since $H \in \Z[w]$ and $w_0, \dots, w_3$ are the
+roots of a monic polynomial in $\Z[w]$.
+\end{proof}
+
+\begin{remark}
+The $2^{16}$-divisibility of Lemma~\ref{lem:M3-int}(2) is sharp: for
+$(a_1, a_2, a_3) = (1, 2, 3)$ and $(b_1, b_2, b_3) = (1, 1, 2)$ (sums $6 \equiv 4 \pmod 2$),
+$M_3 / 65\,536$ is an odd integer.
+\end{remark}
+
+\begin{lemma}[Complete Degeneracy Elimination via Hamming-Distance Halving]\label{lem:degen}
+Let $1 \le a_i, b_j \le n$ with $\Delta = A_0 - B_0 \neq 0$.
+If $M_3(a, b) = 0$, then
+\[
+  |\Delta| \;\ge\; \frac{1}{2 n \sqrt{n}}.
+\]
+\end{lemma}
+
+\begin{proof}
+If $M_3(a, b) = 0$, then some factor $A_i^2 - B_j^2 = 0$, hence there exists a sign vector
+$\sigma \in \{\pm 1\}^6$ with $\sum_{r=1}^6 \sigma_r \sqrt{c_r} = 0$, where
+$c = (a_1, a_2, a_3, b_1, b_2, b_3)$.
+Let $v = (+1, +1, +1, -1, -1, -1)$ so $\Delta = \sum_{r=1}^6 v_r \sqrt{c_r} \neq 0$.
+Comparing $v$ and $\sigma$ on $\{1, \dots, 6\}$, set $S_1 = \{r : v_r \neq \sigma_r\}$ and
+$S_2 = \{r : v_r = \sigma_r\}$. Then $|S_1| + |S_2| = 6$, and
+\[
+  \Delta \;=\; \Delta - 0 \;=\; 2 \sum_{r \in S_1} v_r \sqrt{c_r}, \qquad
+  \Delta \;=\; \Delta + 0 \;=\; 2 \sum_{r \in S_2} v_r \sqrt{c_r}.
+\]
+Choosing the smaller of $S_1, S_2$ yields a non-empty subset $S$ of size $1 \le |S| \le 3$
+with $|\Delta| = 2 \bigl|\sum_{r \in S} v_r \sqrt{c_r}\bigr|$.
+\begin{itemize}
+  \item If $|S| = 1$, $|\Delta| = 2 \sqrt{c_r} \ge 2 \ge \frac{1}{2 n \sqrt{n}}$.
+  \item If $|S| = 2$, $|\Delta| = 2 |\sqrt{x} \pm \sqrt{y}| \ge \frac{2 |x - y|}{\sqrt{x} + \sqrt{y}} \ge \frac{1}{\sqrt{n}}$.
+  \item If $|S| = 3$, multiplying $|\sqrt{x} + \sqrt{y} - \sqrt{z}|$ by the three other
+  signed conjugates gives $|(x + y - z)^2 - 4 x y| \ge 1$ (since $x, y, z \in \N$ and
+  the expression is non-zero), while each of the three companion factors is bounded by
+  $3\sqrt{n}$ (actually their product is $\le 4 n\sqrt{n}$ since
+  $|\sqrt{x} + \sqrt{y} + \sqrt{z}| \le 3\sqrt{n}$ and
+  $|(\sqrt{x} - \sqrt{y})^2 - z| \le n$):
+  \[
+    |\sqrt{x} + \sqrt{y} - \sqrt{z}|
+    \;=\; \frac{|(x + y - z)^2 - 4 x y|}{(\sqrt{x} + \sqrt{y} + \sqrt{z})\, |z - (\sqrt{x} - \sqrt{y})^2|}
+    \;\ge\; \frac{1}{3\sqrt{n} \cdot n},
+  \]
+  and since $|\Delta| = 2 |\sqrt{x} + \sqrt{y} - \sqrt{z}|$ we obtain
+  $|\Delta| \ge \frac{2}{3 n \sqrt{n}} > \frac{1}{2 n \sqrt{n}}$. \qedhere
+\end{itemize}
+\end{proof}
+
+%-------------------------------------------------------------------------------
+\section{Exact Global Maximum of $\Phi_3$ and Sharp $k = 3$ Lower Bounds}
+%-------------------------------------------------------------------------------
+
+On the equal-sum unit cube
+$\Omega = \{(u, v) \in [0, 1]^3 \times [0, 1]^3 : u_1 + u_2 + u_3 = v_1 + v_2 + v_3\}$,
+where $u_i = \sqrt{a_i / n}$ and $v_j = \sqrt{b_j / n}$, the product of all $31$ remaining
+conjugate factors (together with $A_0 + B_0 = 2 S$, where $S = u_1 + u_2 + u_3 = v_1 + v_2 + v_3$)
+is
+\[
+  \Phi_3(u, v) \;:=\; 2 S \prod_{\substack{0 \le i, j \le 3 \\ (i, j) \neq (0, 0)}} \bigl|A_i(u)^2 - B_j(v)^2\bigr|.
+\]
+Here $A_0(u) = u_1 + u_2 + u_3$, $A_1(u) = u_1 + u_2 - u_3$, etc.
+Our key structural observation is that $\Phi_3$ collapses identically into the quadratic
+coordinates $t_i = u_i(S - u_i)$ and $r_j = v_j(S - v_j)$.
+
+\begin{lemma}[Exact $t_i$--$r_j$ Collapse]\label{lem:tr-collapse}
+For all $(u, v) \in \Omega$ with $S = u_1 + u_2 + u_3$,
+\begin{equation}\label{eq:Phi3-tr}
+  \Phi_3(u, v) \;=\; 2^{31} S \left(\prod_{i=1}^3 t_i\right) \left(\prod_{j=1}^3 r_j\right)
+    \prod_{i=1}^3 \prod_{j=1}^3 |t_i - r_j|,
+\end{equation}
+where $t_i = u_i(S - u_i)$, $r_j = v_j(S - v_j)$, and
+$t_i - r_j = (u_i - v_j)(S - u_i - v_j)$.
+\end{lemma}
+
+\begin{proof}
+Since $A_0 = B_0 = S$ and $A_i = S - 2 u_{4-i}$ (reindexing so $A_i = S - 2 u_i$ for $i = 1, 2, 3$),
+we have $A_0^2 - B_j^2 = S^2 - (S - 2 v_j)^2 = 4 v_j (S - v_j) = 4 r_j$,
+$A_i^2 - B_0^2 = -4 t_i$, and $A_i^2 - B_j^2 = 4(r_j - t_i)$.
+Multiplying all $15$ factors produces $2 S \cdot 4^{15} \prod t_i \prod r_j \prod |t_i - r_j|
+= 2^{31} S \prod t_i \prod r_j \prod |t_i - r_j|$.
+\end{proof}
+
+\begin{theorem}[Exact Global Maximum of $\Phi_3$]\label{thm:phi3-max}
+Let
+\[
+  \Phi_{3,\mathrm{1D}}(s) \;:=\; 3 \cdot 2^{38} s^7 (3s - 2) (3s - 1)^2 (2s - 1)^6 (2 - s)^3 (1 - s)^9,
+\]
+and let $Q(s) = 504 s^5 - 1920 s^4 + 2491 s^3 - 1409 s^2 + 344 s - 28$.
+There exists a unique root $s^* \in (7809236 / 10^7, \, 7809237 / 10^7)$ of $Q(s) = 0$ such that
+\[
+  5979.83 \;<\; \Phi_{3,\mathrm{1D}}(s^*) \;<\; 5980
+  \qquad (\Phi_{3,\mathrm{1D}}(s^*) \approx 5979.85945798),
+\]
+and for all $(u, v) \in \Omega$,
+\[
+  \Phi_3(u, v) \;\le\; \Phi_{3,\mathrm{1D}}(s^*) \;=\; \Phi_3(s^*, s^*, s^*;\, 3s^* - 2, 1, 1).
+\]
+\end{theorem}
+
+\begin{proof}[Proof Overview]
+By permutation symmetry and degree-$31$ homogeneity, we have
+$\Phi_3(\lambda u, \lambda v) = \lambda^{31} \Phi_3(u, v)$, so we may assume
+$0 \le u_1 \le u_2 \le u_3 \le 1$, $0 \le v_1 \le v_2 \le v_3 \le 1$, and
+$\max(u_3, v_3) = 1$. We split $S = u_1 + u_2 + u_3 \in [0, 3]$ into three regimes:
+
+\medskip
+\noindent\emph{Case 1: $S \le 396 / 256 = 1.546875$.}
+Each $t_i, r_j$ lies in $[0, M]$ where $M = S^2 / 4$.
+By the elementary sum-of-squares identity
+\[
+  \frac{27}{256} M^5 - a M (M - a)^3 \;=\; \frac{1}{256} M (4 a - M)^2 \bigl((4a - 5M)^2 + 2 M^2\bigr) \;\ge\; 0,
+\]
+every pair satisfies $t_i r_j |t_i - r_j|^3 \le \frac{27}{256} M^5$.
+Taking the cube of the product in \eqref{eq:Phi3-tr} pairs each $t_i$ and $r_j$ three times,
+giving $\Phi_3(u, v) \le 2^{31} S (27/256)^3 (S^2/4)^{15} < 2000 < 5800$.
+
+\medskip
+\noindent\emph{Case 2: $S \in [396/256, 2]$ (with $v_3 = 1$ by $u \leftrightarrow v$ symmetry).}
+We verify $\Phi_3(u, v) \le 5800$ on the 4-dimensional domain
+$(v_1, v_2, u_1, u_2) \in [0, 1/2] \times [1/4, 1] \times [0, 176/256] \times [0, 1]$
+(scaled by $256$) using an exact-integer interval bisection tree of $1{,}047$ leaves
+implemented in pure Lean~\texttt{Init} (\texttt{SSRK3.PureCertS2}) and checked directly by
+the Lean kernel via \texttt{by decide +kernel} in under one second, with soundness proved
+analytically against \eqref{eq:Phi3-tr}.
+
+\medskip
+\noindent\emph{Case 3: $S \in [2, 3]$.}
+Here every mirror pole $S - v_j \ge 1$ lies outside $[0, 1]$, so for any two coordinates
+$x, y$ on the same side of every $v_j$, $|x - c| |y - c| \le |\frac{x+y}{2} - c|^2$ holds
+simultaneously for all poles $c \in \{0, S, v_j, S - v_j\}$ (and similarly for any run of
+three coordinates by 3-term AM--GM).
+Assuming $v_1 \le u_1$ by $u \leftrightarrow v$ symmetry, the $10$ interleaving orderings
+of sorted $(u, v)$ split into:
+\begin{itemize}
+  \item $5$ coordinate-dominated orderings ($v_i \le u_i$ for all $i$), where equal sums
+  force $u = v$ and $\Phi_3 = 0$;
+  \item \emph{Pattern 2} ($v_1 \le v_2 \le u_1 \le u_2 \le u_3 \le v_3$): run-collapse
+  gives $(s, s, s;\, a, a, v_3)$, bounded by
+  $\frac{2^{37}}{3^{21}} \cdot \frac{8}{6^9} S^{22}(3-S)^9 < 50 < 5800$;
+  \item \emph{Pattern 3} ($v_1 \le u_1 \le u_2 \le v_2 \le v_3 \le u_3$): run-collapse and
+  scaling $u_3 \to 1$ yield $y + z = (3-S)/2$ and $\max_{q \in [0, 1/2]} (1-q)^5(1-2q)^2 q^2
+  = (5/6)^5(2/3)^2(1/6)^2$, giving $\Phi_3 < 1220 < 5800$;
+  \item \emph{Patterns 4 \& 5} ($v_1 \le u_1 \le u_2 \le v_2 \le u_3 \le v_3$ and
+  $v_1 \le u_1 \le v_2 \le u_2 \le u_3 \le v_3$): run-collapse on the adjacent $u$-pair
+  combined with the variance-adjusted bound
+  $r_1 r_2 r_3 \le \bigl(\frac{2S^2}{9} - \frac{(v_3 - v_1)^2}{6}\bigr)^3$ and
+  $\frac{4}{27} A^5 (1-2A)(1-A)^2 \le \frac{1}{8900}$ gives $\Phi_3 < 4950 < 5800$;
+  \item \emph{Pattern 1} ($v_1 \le u_1 \le u_2 \le u_3 \le v_2 \le v_3$): 3-term collapse
+  on $u$ and 2-term collapse on $(v_2, v_3)$ followed by scaling $b = (v_2+v_3)/2 \to 1$
+  yields $\Phi_3(u, v) \le \Phi_3(s, s, s;\, 3s-2, 1, 1) = \Phi_{3,\mathrm{1D}}(s)$ for
+  $s \in [2/3, 1]$.
+\end{itemize}
+Finally, $\Phi_{3,\mathrm{1D}}'(s) = 3 \cdot 2^{38} s^6 (2-s)^2 (1-s)^8 (2s-1)^5 (3s-1) Q(s)$.
+Bernstein expansions on $[2/3, 0.72]$ and $[0.72, 1]$ show $Q > 0$ on $[2/3, 0.72]$ and
+$Q' < 0$ on $[0.72, 1]$, so $Q$ has a unique zero $s^* \in (0.7809236, 0.7809237)$,
+giving the unique global maximum of $\Phi_{3,\mathrm{1D}}$ in $(5979.83, 5980)$.
+\end{proof}
+
+To pass from the equal-sum surface $\Omega$ to actual integer instances with
+$\Delta = A_0 - B_0 \neq 0$, we perturb the largest coordinate $u_3$ to
+$\tilde{u}_3 = u_3 - \Delta/\sqrt{n}$ (assuming WLOG $\Delta > 0$ and $u_3 \ge u_1, u_2$)
+so that $\tilde{u}_1 + \tilde{u}_2 + \tilde{u}_3 = v_1 + v_2 + v_3$.
+Since $|\Delta| \le 1/(5981\, n^{31/2})$ otherwise we are done, the perturbation
+$\delta = |\Delta|/\sqrt{n} \le 1/(5981\, n^{16})$ moves each of the $31$ conjugate factors
+by at most $\delta$ (or $2\delta$), giving an explicit Lipschitz error of at most
+$2.2 \times 10^7 / n^{16}$ (which is $< 1$ for every $n \ge 3$!).
+Checking $n = 1$ (empty) and $n = 2$ (where $a_i, b_j \in \{1, 2\}$ reduces to
+$|p + q\sqrt{2}| \ge \frac{1}{3 + 3\sqrt{2}}$) yields our first main theorem.
+
+\begin{theorem}[Sharp $k = 3$ Separation Bounds and Even-Parity Boost]\label{thm:k3-main}
+Let $n \ge 1$ and $1 \le a_1, a_2, a_3, b_1, b_2, b_3 \le n$ with
+$\Delta = (\sqrt{a_1} + \sqrt{a_2} + \sqrt{a_3}) - (\sqrt{b_1} + \sqrt{b_2} + \sqrt{b_3}) \neq 0$.
+Then:
+\begin{enumerate}
+  \item \textbf{Unconditional All-$n$ Bound:}
+  \[
+    |\Delta| \;\ge\; \frac{1}{5981 \, n^{31/2}}.
+  \]
+  \item \textbf{Exact Asymptotic Floor ($n \ge 3$):}
+  \[
+    |\Delta| \;\ge\; \frac{1}{\bigl(\Phi_{3,\mathrm{1D}}(s^*) + 2.2 \times 10^7 / n^{16}\bigr) n^{31/2}},
+    \qquad \Phi_{3,\mathrm{1D}}(s^*) \approx 5979.85945798.
+  \]
+  \item \textbf{Even-Parity $65\,536$-Fold Boost:} If $a_1 + a_2 + a_3 \equiv b_1 + b_2 + b_3 \pmod{2}$, then
+  \[
+    |\Delta| \;\ge\; \frac{65\,536}{5981 \, n^{31/2}} \;>\; 10.95 \, n^{-31/2}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+For $n \ge 6$ in part~(3), the perturbation is at most $65\,536 / (5981\, n^{16}) < 10^{-11}$,
+while the small cases $n \in \{3, 4\}$ and $n = 5$ are handled directly via the degree-$4$
+norm in $\Q(\sqrt{2}, \sqrt{3})$ ($|\Delta| \ge 1/16^3$) and the degree-$8$ norm in
+$\Q(\sqrt{2}, \sqrt{3}, \sqrt{5})$ ($|\Delta| \ge 1/23^7$, with irrationality proved by
+elementary $2$-, $3$-, and $5$-adic descent in \texttt{N8\_eq\_zero\_iff}).
+
+%-------------------------------------------------------------------------------
+\section{Universal All-$k$ Parseval--AM--GM Bound and $2^{2^{2k-2}}$-Parity Boost}
+%-------------------------------------------------------------------------------
+
+For general $k \ge 2$, the classical half-norm / BFMS bound \eqref{eq:bfms} bounds every
+one of the $2^{2k-1} - 1$ companion conjugates pointwise by $2k\sqrt{n}$.
+In fact, the quadratic mean of all conjugates is vastly smaller---only $\sqrt{2k\, n}$---by
+exact orthogonality of Walsh characters.
+
+\begin{lemma}[Parseval Identity and Pure-Polynomial Half-Norm Integrality]\label{lem:parseval-int}
+For every $m \ge 1$ and $c_0, c_1, \dots, c_m \in \N$:
+\begin{enumerate}
+  \item \emph{(Half-Parseval Identity)}
+  \[
+    \sum_{\tau \in \{\pm 1\}^m} \left(\sqrt{c_0} + \sum_{i=1}^m \tau_i \sqrt{c_i}\right)^2
+    \;=\; 2^m \sum_{i=0}^m c_i.
+  \]
+  \item \emph{(Half-Norm Integrality)}
+  $N_{\mathrm{half}}(c) := \prod_{\tau \in \{\pm 1\}^m} \bigl(\sqrt{c_0} + \sum_{i=1}^m \tau_i \sqrt{c_i}\bigr) \in \Z$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) follows immediately by induction on $m$ using the parallelogram identity
+$(u + v)^2 + (u - v)^2 = 2(u^2 + v^2)$ and sign-flip symmetry.
+For part~(2), we prove by induction on $m$ that for every $P \in \Z[X]$ there exists
+$Q \in \Z[X]$ such that
+$\prod_{\sigma \in \{\pm 1\}^m} P\bigl(x + \sum_{i=1}^m \sigma_i \sqrt{c_i}\bigr) = Q(x)$
+for all $x \in \R$: at each step, $F(Y) = P(X + Y) P(X - Y) \in (\Z[X])[Y]$ is an even
+polynomial in $Y$, so substituting $Y = \sqrt{c_i}$ leaves a polynomial in $\Z[X]$.
+Taking $P(X) = X$ gives $Q \in \Z[X]$ with $Q(-x) = (-1)^{2^m} Q(x) = Q(x)$ for $m \ge 1$,
+so $Q(X) = Q_2(X^2)$ for some $Q_2 \in \Z[X]$, and $N_{\mathrm{half}}(c) = Q_2(c_0) \in \Z$.
+\end{proof}
+
+\begin{theorem}[Universal All-$k$ Parseval--AM--GM Separation Bound]\label{thm:allk-parseval}
+For every $k \ge 2$, every $n \ge 1$, and all integers $1 \le a_i, b_j \le n$ with
+$\Delta = \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j} \neq 0$,
+\begin{equation}\label{eq:allk-parseval}
+  |\Delta| \;\ge\; \frac{1}{\sqrt{e}} \, (2k n)^{-(2^{2k-2} - 1/2)}
+  \;=\; \frac{1}{\sqrt{e}} \, (2k)^{-(2^{2k-2} - 1/2)} \, n^{-(2^{2k-2} - 1/2)}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+More generally, we prove by strong induction on $m \ge 1$ that for any $c_1, \dots, c_m \in \{1, \dots, n\}$
+and $v \in \{\pm 1\}^m$ with $\Delta = \sum_{i=1}^m v_i \sqrt{c_i} \neq 0$,
+\[
+  |\Delta| \;\ge\; \frac{1}{\sqrt{e} \, (m n)^{(2^{m-1} - 1)/2}}.
+\]
+The case $m = 1$ gives $|\Delta| = \sqrt{c_1} \ge 1 \ge 1/\sqrt{e}$.
+For $m \ge 2$:
+\begin{itemize}
+  \item If $N_{\mathrm{half}}(c) = 0$, some conjugate $\sum \sigma_i \sqrt{c_i} = 0$.
+  By Hamming halving (choosing the smaller of $\{i : v_i \neq \sigma_i\}$ and
+  $\{i : v_i = \sigma_i\}$), $|\Delta| = 2 \bigl|\sum_{i \in S} v_i \sqrt{c_i}\bigr|$
+  with $1 \le |S| < m$, and the inductive hypothesis immediately yields a strictly
+  stronger bound.
+  \item If $N_{\mathrm{half}}(c) \neq 0$, Lemma~\ref{lem:parseval-int}(2) gives
+  $|N_{\mathrm{half}}(c)| \ge 1$. Write $M = 2^{m-1} - 1$ and let $\mathcal{S}$ be the
+  set of the $M$ companion conjugates distinct from $\pm \Delta$.
+  By Lemma~\ref{lem:parseval-int}(1),
+  $\sum_{\tau \in \mathcal{S}} g(\tau)^2 \le 2^{m-1} m n$.
+  Applying AM--GM to $\{g(\tau)^2\}_{\tau \in \mathcal{S}}$ gives
+  \[
+    \prod_{\tau \in \mathcal{S}} g(\tau)^2
+    \;\le\; \left(\frac{2^{m-1}}{M} \, m n\right)^M
+    \;=\; \left(1 + \frac{1}{M}\right)^M (m n)^M
+    \;\le\; e \, (m n)^M.
+  \]
+  Taking square roots and using $1 \le |\Delta| \prod_{\tau \in \mathcal{S}} |g(\tau)|$
+  gives $|\Delta| \ge e^{-1/2} (m n)^{-M/2}$.
+\end{itemize}
+Setting $m = 2k$ gives $(2^{2k-1} - 1)/2 = 2^{2k-2} - \frac{1}{2}$, proving \eqref{eq:allk-parseval}.
+\end{proof}
+
+Comparing \eqref{eq:allk-parseval} against the classical half-norm / BFMS bound \eqref{eq:bfms},
+both share the $n$-exponent $-(2^{2k-2} - \frac{1}{2})$, while the constant ratio is
+\[
+  \frac{(2k)^{-(2^{2k-2} - 1/2)} / \sqrt{e}}{(2k)^{-(2^{2k-1} - 1)}}
+  \;=\; \frac{1}{\sqrt{e}} \, (2k)^{2^{2k-2} - 1/2},
+\]
+which cuts the constant exponent of $2k$ in half and still grows doubly exponentially in $k$
+($\approx 77.6\times$ at $k = 2$, $6.99 \times 10^{11}\times$ at $k = 3$,
+$1.35 \times 10^{57}\times$ at $k = 4$, and $1.92 \times 10^{255}\times$ at $k = 5$).
+
+Next, we generalize the $2^{16}$-divisibility of Lemma~\ref{lem:M3-int}(2) to arbitrary
+conjugate products and arbitrary $k \ge 2$.
+
+\begin{lemma}[Universal Even-Parity $2$-Adic Norm Divisibility]\label{lem:even-2adic}
+Let $\mathcal{F}$ be a finite family of $2 D$ sign vectors $\sigma \in \{\pm 1\}^N$, and
+let $c_1, \dots, c_N \in \N$ have even sum $\sum_{i=1}^N c_i = 2 s$ ($s \in \N$).
+If the product $Z := \prod_{\sigma \in \mathcal{F}} \bigl(\sum_{i=1}^N \sigma_i \sqrt{c_i}\bigr)$
+lies in $\Z$, then $2^D \mid Z$.
+In particular, for every $m \ge 1$ and $c_0, \dots, c_m \in \N$ with even sum,
+$2^{2^{m-1}} \mid N_{\mathrm{half}}(c)$ (for $m = 2k - 1$: $2^{2^{2k-2}} \mid N_{\mathrm{half}}$).
+\end{lemma}
+
+\begin{proof}
+For each $\sigma \in \mathcal{F}$, expanding the square gives
+\[
+  \left(\sum_{i=1}^N \sigma_i \sqrt{c_i}\right)^2
+  \;=\; \sum_{i=1}^N c_i + 2 \sum_{1 \le i < j \le N} \sigma_i \sigma_j \sqrt{c_i c_j}
+  \;=\; 2 \bigl(s + \alpha_\sigma\bigr),
+\]
+where each $\alpha_\sigma = \sum_{i < j} \sigma_i \sigma_j \sqrt{c_i c_j}$ is integral over $\Z$
+(since each $\sqrt{c_i}$ satisfies the monic polynomial $X^2 - c_i = 0$ and the integral
+closure is a ring).
+Multiplying over all $2D$ vectors $\sigma \in \mathcal{F}$ yields
+$Z^2 = 2^{2D} W$, where $W := \prod_{\sigma \in \mathcal{F}} (s + \alpha_\sigma)$ is integral over $\Z$.
+By induction on $r$ (for $2^r W = u \in \Z$, clearing denominators in a monic annihilating
+polynomial $p(W) = 0$ of degree $d \ge 1$ gives $u^d \equiv 0 \pmod{2}$, hence $2 \mid u$
+and $2^{r-1} W = u/2$), we obtain $2^{2D} \mid Z^2$, and therefore $2^D \mid Z$.
+\end{proof}
+
+\begin{theorem}[Universal All-$k$ Even-Parity Parseval--AM--GM Boost]\label{thm:allk-even}
+For every $k \ge 2$, every $n \ge 1$, and all $1 \le a_i, b_j \le n$ with
+$\sum_{i=1}^k a_i \equiv \sum_{j=1}^k b_j \pmod{2}$ and $\Delta \neq 0$,
+\begin{equation}\label{eq:allk-even}
+  |\Delta| \;\ge\; \frac{2^{2^{2k-2}}}{\sqrt{e} \, (2k n)^{2^{2k-2} - 1/2}}
+  \;=\; \sqrt{\frac{2}{e}} \, (k n)^{-(2^{2k-2} - 1/2)},
+\end{equation}
+improving upon \eqref{eq:bfms} by $\sqrt{2/e} \, (4k)^{2^{2k-2} - 1/2}$.
+\end{theorem}
+
+\begin{proof}
+If $N_{\mathrm{half}}(c) = 0$, Hamming halving reduces $|\Delta| = 2 \bigl|\sum_{i \in S} v_i \sqrt{c_i}\bigr|$
+to a subset $S$ of size $1 \le |S| \le k$; applying Theorem~\ref{thm:allk-parseval} on $|S|$
+terms gives
+\[
+  |\Delta| \;\ge\; \frac{2}{\sqrt{e}} \, (|S|\, n)^{-(2^{|S|-1} - 1)/2}
+  \;\ge\; \sqrt{\frac{2}{e}} \, (k n)^{-(2^{2k-2} - 1/2)}.
+\]
+If $N_{\mathrm{half}}(c) \neq 0$, Lemma~\ref{lem:even-2adic} gives $|N_{\mathrm{half}}(c)| \ge 2^{2^{2k-2}}$,
+and the Parseval--AM--GM companion bound from Theorem~\ref{thm:allk-parseval} yields
+\[
+  |\Delta| \;\ge\; \frac{2^{2^{2k-2}}}{\sqrt{e}\,(2k n)^{2^{2k-2} - 1/2}}
+  \;=\; \sqrt{\frac{2}{e}}\,(k n)^{-(2^{2k-2} - 1/2)}. \qedhere
+\]
+\end{proof}
+
+Table~\ref{tab:allk-compare} summarizes the exact exponents and constant improvement factors
+across $k = 2, 3, 4, 5$ alongside the constructive upper bound $O(n^{-2k + 1/2})$ of \cite{Besevic2026SSR}.
+
+\begin{table}[h]
+\centering
+\caption{Quantitative comparison of separation bounds for $r(n, k)$ across $k = 2, 3, 4, 5$.}
+\label{tab:allk-compare}
+\footnotesize
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$k$ & Generic $n$-exp. & Thm.~\ref{thm:allk-parseval} / \eqref{eq:bfms} & Thm.~\ref{thm:allk-even} / \eqref{eq:bfms} & Thm.~\ref{thm:subfield} $n$-exp. & Upper bound \cite{Besevic2026SSR} \\
+\midrule
+$2$ & $-7/2$    & $7.76 \times 10^{1}\times$   & $1.24 \times 10^{3}\times$   & $-3/2$   & $O(n^{-7/2})$ \\
+$3$ & $-31/2$   & $6.99 \times 10^{11}\times$  & $4.58 \times 10^{16}\times$  & $-15/2$  & $O(n^{-11/2})$ \\
+$4$ & $-127/2$  & $1.35 \times 10^{57}\times$  & $2.48 \times 10^{76}\times$  & $-63/2$  & $O(n^{-15/2})$ \\
+$5$ & $-511/2$  & $1.92 \times 10^{255}\times$ & $2.22 \times 10^{332}\times$ & $-255/2$ & $O(n^{-19/2})$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%-------------------------------------------------------------------------------
+\section{Clustered / Spread-$L$ Exponent-Breaking}
+%-------------------------------------------------------------------------------
+
+Many geometric and number-theoretic constructions of small SSR differences---including
+the Qian--Wang \cite{QianWang06} and optimal $O(n^{-2k+1/2})$ constructions of
+\cite{Besevic2026SSR}---choose all integers $a_i, b_j$ inside a narrow cluster
+$[m, m + L]$ of spread $L \ll n$.
+We prove that clustering forces a massive algebraic collapse of the inner conjugate
+factors, breaking the generic separation exponent by $9$ full powers of $n$ for $k = 3$.
+
+\begin{theorem}[Clustered / Spread-$L$ Exponent-Breaking for $k = 3$]\label{thm:spread}
+Let $m \ge 1$, $L \ge 1$, $n = m + L$, and let $a_1, a_2, a_3, b_1, b_2, b_3 \in [m, m + L]$
+satisfy $\Delta = (\sqrt{a_1} + \sqrt{a_2} + \sqrt{a_3}) - (\sqrt{b_1} + \sqrt{b_2} + \sqrt{b_3}) \neq 0$.
+Then
+\begin{equation}\label{eq:spread-k3}
+  |\Delta| \;\ge\; \frac{1}{3^{12} \cdot 6^{10} \cdot n^{13/2} \cdot L^9}.
+\end{equation}
+In particular, $|\Delta| = \Omega(n^{-13/2})$ whenever $L = O(1)$ (saving $9$ full powers
+of $n$ over $n^{-31/2}$), and $|\Delta| = \Omega(n^{-11})$ whenever $L = O(\sqrt{n})$.
+\end{theorem}
+
+\begin{proof}
+If $M_3(a, b) = 0$, Lemma~\ref{lem:degen} gives $|\Delta| \ge \frac{1}{2 n \sqrt{n}}$,
+which is much stronger than \eqref{eq:spread-k3}.
+Otherwise $|M_3(a, b)| \ge 1$ by Lemma~\ref{lem:M3-int}(1).
+In the product \eqref{eq:M3-def}:
+\begin{itemize}
+  \item The main factor satisfies $|A_0^2 - B_0^2| = (A_0 + B_0)|\Delta| \le 6\sqrt{n}\, |\Delta|$.
+  \item Each of the $6$ mixed-weight factors ($i = 0, j \ge 1$ or $i \ge 1, j = 0$)
+  satisfies $|A_i^2 - B_j^2| \le \max(A_i^2, B_j^2) \le 9 n$.
+  \item Each of the $9$ inner factors ($i, j \in \{1, 2, 3\}$) satisfies
+  \begin{equation}\label{eq:six-L}
+    |A_i^2 - B_j^2| \;\le\; 6 L
+  \end{equation}
+  unconditionally for \emph{all} $m \ge 1$ and $L \ge 1$.
+  Indeed, every $A_i, B_j$ lies in $[2\sqrt{m} - \sqrt{n}, \, 2\sqrt{n} - \sqrt{m}]$.
+  \begin{enumerate}
+    \item If $L \le 3 m$, then $n = m + L \le 4 m$, so $\sqrt{n} \le 2\sqrt{m}$.
+    Hence $A_i, B_j \ge 0$, $|A_i - B_j| \le 3(\sqrt{n} - \sqrt{m})$, and
+    $A_i + B_j \le 4\sqrt{n} - 2\sqrt{m} \le 2(\sqrt{n} + \sqrt{m})$.
+    Multiplying gives $|A_i^2 - B_j^2| \le 6(\sqrt{n} - \sqrt{m})(\sqrt{n} + \sqrt{m}) = 6(n - m) = 6 L$.
+    \item If $L > 3 m$, then $n = m + L < \frac{4}{3} L$, while
+    $A_i, B_j \in [-\sqrt{n}, 2\sqrt{n}]$ implies $0 \le A_i^2, B_j^2 \le 4 n$,
+    so $|A_i^2 - B_j^2| \le 4 n < \frac{16}{3} L < 6 L$.
+  \end{enumerate}
+\end{itemize}
+Multiplying all $16$ factor bounds gives
+$1 \le |M_3| \le (6\sqrt{n}|\Delta|) \cdot (9 n)^6 \cdot (6 L)^9
+= 3^{12} \cdot 6^{10} \cdot n^{13/2} L^9 |\Delta|$.
+\end{proof}
+
+\begin{corollary}[Even-Parity Spread-$L$ Boost]\label{cor:spread-even}
+Under the hypotheses of Theorem~\ref{thm:spread}, if additionally
+$a_1 + a_2 + a_3 \equiv b_1 + b_2 + b_3 \pmod{2}$, then $|M_3| \ge 2^{16}$ (for $M_3 \neq 0$)
+yields
+\[
+  |\Delta| \;\ge\; \frac{65\,536}{3^{12} \cdot 6^{10} \cdot n^{13/2} \cdot L^9}
+  \;=\; \frac{64}{3^{22} \cdot n^{13/2} \cdot L^9}.
+\]
+\end{corollary}
+
+More generally, for any $k \ge 2$, the degree-$2^{2k-2}$ half-norm
+$\prod_{\eps, \delta} (A_\eps^2 - B_\delta^2)$ (fixing $\eps_1 = \delta_1 = +1$)
+has a collapsed factor $A_\eps^2 - B_\delta^2 = O(L)$ whenever the signed weights
+$w(\eps) = \sum_{i=1}^k \eps_i$ and $w(\delta) = \sum_{j=1}^k \delta_j$ satisfy
+$|w(\eps)| = |w(\delta)|$ (excluding the main factor $\eps = \delta = (+1, \dots, +1)$).
+
+\begin{proposition}[Exact General-$k$ Spread-Collapsed Factor Count]\label{prop:spread-count}
+For every $k \ge 2$, the number of non-main sign pairs
+$(\eps, \delta) \in \{\pm 1\}^{k-1} \times \{\pm 1\}^{k-1}$ with $|w(\eps)| = |w(\delta)|$ is
+\[
+  N_{\mathrm{small}}(k)
+  \;=\; \frac{1}{2}\binom{2k}{k} - \mathbf{1}_{2 \mid k} \cdot \frac{1}{4}\binom{k}{k/2}^2 - 1.
+\]
+\end{proposition}
+
+\begin{proof}
+Write $m = k - 1$ and let $r$ be the number of $-1$ signs in $\eps$, so $w(\eps) = k - 2r$.
+By Vandermonde's identity, the number of pairs with $w(\eps) = w(\delta)$ is
+$\sum_{r=0}^m \binom{m}{r}^2 = \binom{2m}{m}$, and the number with $w(\eps) = -w(\delta)$
+is $\sum_{r=0}^m \binom{m}{r}\binom{m}{m+1-r} = \binom{2m}{m+1}$.
+Their sum is $\binom{2m+1}{m+1} = \frac{1}{2}\binom{2k}{k}$.
+The intersection $\{w(\eps) = w(\delta) = 0\}$ is empty for odd $k$ and has size
+$\binom{k-1}{k/2}^2 = \frac{1}{4}\binom{k}{k/2}^2$ for even $k$.
+Subtracting $1$ for the main pair yields the result (giving $N_{\mathrm{small}}(k) = 1, 9, 25, 125, \dots$
+for $k = 2, 3, 4, 5, \dots$).
+\end{proof}
+
+%-------------------------------------------------------------------------------
+\section{Universal All-$k$ Galois Exponent-Halving Theorem}
+%-------------------------------------------------------------------------------
+
+When the $2k$ integers satisfy a multiplicative square relation
+$\prod_{x \in S} c_x = d^2$ for a non-empty subset $S \subseteq \{1, \dots, 2k\}$,
+the radical extension $K = \Q(\sqrt{c_1}, \dots, \sqrt{c_{2k}})$ drops in degree by at
+least a factor of $2$.
+Crucially, however, the separation exponent halves \emph{if and only if $|S|$ is even}:
+an automorphism $\sigma \in \mathrm{Gal}(K/\Q)$ must satisfy $\prod_{x \in S} \sigma_x = +1$,
+so $-I = (-1, \dots, -1)$ remains in the Galois group if and only if $(-1)^{|S|} = +1$.
+When $|S|$ is even, the half-norm splits into two integer quarter-norms of degree $2^{2k-2}$,
+halving the algebraic degree and reducing the worst-case $n$-exponent from
+$-(2^{2k-2} - \frac{1}{2})$ to $-(2^{2k-3} - \frac{1}{2})$ for every $k \ge 2$.
+We prove this with zero Galois theory via pure $\Z[X]$ parity-split polynomial algebra.
+
+\begin{lemma}[Quarter-Norm Integrality]\label{lem:quarter-int}
+Let $r \ge 1$ be odd, $t \ge 0$ with $r + t \ge 2$, and $c_0, s_1, \dots, s_r, y_1, \dots, y_t \in \N$.
+Suppose $c_0 \prod_{i=1}^r s_i = d^2$ for some $d \in \N$.
+Then for each sign parity $\pi \in \{\pm 1\}$,
+\[
+  Q_\pi \;:=\; \prod_{\substack{\tau \in \{\pm 1\}^r \\ \prod \tau_i = \pi}}
+    \prod_{\rho \in \{\pm 1\}^t}
+    \left(\sqrt{c_0} + \sum_{i=1}^r \tau_i \sqrt{s_i} + \sum_{j=1}^t \rho_j \sqrt{y_j}\right)
+  \;\in\; \Z.
+\]
+\end{lemma}
+
+\begin{proof}
+We first prove by induction on $r \ge 1$ that there exist $A, B \in \Z[X]$ such that
+\[
+  \prod_{\substack{\tau \in \{\pm 1\}^r \\ \prod \tau_i = \pm 1}}
+    \left(x + \sum_{i=1}^r \tau_i \sqrt{s_i}\right)
+  \;=\; A(x) \pm B(x) \prod_{i=1}^r \sqrt{s_i}
+\]
+for all $x \in \R$, with exact parities: $(A\text{ odd}, B\text{ even})$ for $r = 1$,
+$(A\text{ even}, B\text{ even})$ for even $r \ge 2$, and $(A\text{ even}, B\text{ odd})$
+for odd $r \ge 3$.
+At each inductive step ($r \to r + 1$), write $A(x \pm \sqrt{s_0}) = E_A(x) \pm O_A(x)\sqrt{s_0}$
+and $B(x \pm \sqrt{s_0}) = E_B(x) \pm O_B(x)\sqrt{s_0}$ with $E_A, O_A, E_B, O_B \in \Z[X]$
+preserving parity. Letting $\Pi = \prod_{i=1}^r \sqrt{s_i}$ (so $\Pi^2 \in \Z$), the product
+for parity $+1$ splits as a difference of squares:
+\begin{align*}
+  &\bigl(A(x + \sqrt{s_0}) + B(x + \sqrt{s_0})\Pi\bigr)
+   \bigl(A(x - \sqrt{s_0}) - B(x - \sqrt{s_0})\Pi\bigr) \\
+  &\quad=\; \bigl(E_A^2 + s_0 \Pi^2 O_B^2 - s_0 O_A^2 - \Pi^2 E_B^2\bigr)
+    + 2(E_A O_B - O_A E_B)\cdot (\sqrt{s_0}\,\Pi),
+\end{align*}
+and parity $-1$ flips the sign of $\sqrt{s_0}\,\Pi$, advancing the exact parity pattern.
+
+Next, induction on $t \ge 0$ multiplies over $\rho_j = \pm 1$ via the second difference-of-squares
+identity
+\begin{align*}
+  &\bigl(A(x + \sqrt{y_0}) \pm B(x + \sqrt{y_0})\Pi\bigr)
+   \bigl(A(x - \sqrt{y_0}) \pm B(x - \sqrt{y_0})\Pi\bigr) \\
+  &\quad=\; \bigl(E_A^2 + \Pi^2 E_B^2 - y_0 O_A^2 - y_0 \Pi^2 O_B^2\bigr)
+    \pm 2(E_A E_B - y_0 O_A O_B)\cdot \Pi.
+\end{align*}
+Whenever $r$ is odd and $r + t \ge 2$, this unconditionally produces $A(-X) = A(X)$ (even)
+and $B(-X) = -B(X)$ (odd), hence $A(X) = A_2(X^2)$ and $B(X) = X B_2(X^2)$ for
+$A_2, B_2 \in \Z[X]$.
+Substituting $x = \sqrt{c_0}$ yields
+\[
+  Q_\pi \;=\; A_2(c_0) + \pi\, B_2(c_0)\, \sqrt{c_0}\prod_{i=1}^r \sqrt{s_i}
+  \;=\; A_2(c_0) + \pi\, d\, B_2(c_0) \;\in\; \Z. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Universal All-$k$ Galois Exponent-Halving Theorem]\label{thm:subfield}
+Let $k \ge 2$, $n \ge 1$, and $1 \le a_i, b_j \le n$ with
+$\Delta = \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j} \neq 0$.
+Suppose there exists a non-empty even-cardinality subset $S \subseteq \{1, \dots, 2k\}$
+such that $\prod_{x \in S} c_x = d^2$ for some $d \in \N$, where
+$(c_1, \dots, c_{2k}) = (a_1, \dots, a_k, b_1, \dots, b_k)$.
+Then
+\begin{equation}\label{eq:subfield-allk}
+  |\Delta| \;\ge\; \frac{1}{\sqrt{e} \, (C_S \cdot n)^{(2^{2k-2} - 1)/2}},
+  \qquad C_S = \begin{cases} 2k & \text{if } |S| \ge 4, \\ 2k + 2 & \text{if } |S| = 2. \end{cases}
+\end{equation}
+In particular, for $k = 3$, whenever any pair ($a_i a_j$, $b_i b_j$, $a_i b_j$), any
+quadruple ($a_i a_j b_p b_q$, $a_1 a_2 a_3 b_p$, $a_i b_1 b_2 b_3$), or the full 6-term
+product $a_1 a_2 a_3 b_1 b_2 b_3$ is a perfect square,
+\begin{equation}\label{eq:subfield-k3}
+  |\Delta| \;\ge\; \frac{1}{\sqrt{e} \, (C_S \cdot n)^{15/2}},
+  \qquad C_S \in \{6, 8\},
+\end{equation}
+halving the algebraic degree ($32 \to 16$) and reducing the separation exponent from $-31/2$ to $-15/2$.
+\end{theorem}
+
+\begin{proof}
+Pick $i_0 \in S$, set $S' = S \setminus \{i_0\}$ (size $r = |S| - 1$, odd), and
+$T = \{1, \dots, 2k\} \setminus S$ (size $t = 2k - |S|$, with $r + t = 2k - 1 \ge 3$).
+Normalize the sign of $\sqrt{c_{i_0}}$ to $+1$, and let $\pi$ be the sign product on $S'$.
+If the quarter-norm $Q_\pi = 0$, some conjugate vanishes; Hamming-distance halving reduces
+$\Delta$ to at most $k$ square roots, where Theorem~\ref{thm:allk-parseval} (on $r \le k$
+terms, with $2^{r-1} - 1 \le 2^{2k-2} - 1$) yields an even stronger lower bound.
+If $Q_\pi \neq 0$, Lemma~\ref{lem:quarter-int} gives $|Q_\pi| \ge 1$.
+For $|S| \ge 4$ (so $r \ge 3$), flipping any two indices in $S'$ preserves $\prod \tau_i = \pi$,
+so all degree-$1$ and degree-$2$ Walsh characters vanish on the parity-restricted subgroup;
+hence the exact Parseval sum is $2^{2k-2} \sum_{i=1}^{2k} c_i \le 2^{2k-2} (2k) n$.
+For $|S| = 2$ ($r = 1$), the single sign in $S'$ is fixed and $(x_0 \pm x_1)^2 \le 2 x_0^2 + 2 x_1^2$,
+giving Parseval sum $\le 2^{2k-2} (2k + 2) n$.
+Applying AM--GM over the $M = 2^{2k-2} - 1$ companion conjugates in $Q_\pi$ gives
+$\prod_{\text{comp}} g^2 \le (1 + 1/M)^M (C_S n)^M \le e (C_S n)^M$, proving \eqref{eq:subfield-allk}
+(whose $n$-exponent is $-M/2 = -(2^{2k-3} - \frac{1}{2})$).
+\end{proof}
+
+\begin{corollary}[Even-Parity Quarter-Norm $2^{2^{2k-3}}$-Divisibility and Boost]\label{cor:subfield-even}
+Under the hypotheses of Theorem~\ref{thm:subfield}, if additionally
+$\sum_{i=1}^k a_i \equiv \sum_{j=1}^k b_j \pmod{2}$, then Lemma~\ref{lem:even-2adic}
+implies $2^{2^{2k-3}} \mid Q_\pi$ (a $256$-fold boost at $k = 3$ and $2^{32}$-fold boost
+at $k = 4$), yielding
+\[
+  |\Delta| \;\ge\; \sqrt{\frac{2}{e}} \, (C'_S \cdot n)^{-(2^{2k-3} - 1/2)},
+  \qquad C'_S = \begin{cases} k & \text{if } |S| \ge 4, \\ k + 1 & \text{if } |S| = 2. \end{cases}
+\]
+In particular, for $k = 3$, $|\Delta| \ge \sqrt{2/e} \, (3 n)^{-15/2}$ whenever
+$|S| \in \{4, 6\}$ and $|\Delta| \ge \sqrt{2/e} \, (4 n)^{-15/2}$ whenever $|S| = 2$.
+\end{corollary}
+
+%-------------------------------------------------------------------------------
+\section{Pure Lean 4 Formalization and Axiom Audit}\label{sec:formalization}
+%-------------------------------------------------------------------------------
+
+All results in this paper have been machine-checked in Lean~4.36.0 with Mathlib across
+six modular files in the \texttt{SSRK3} library.
+Table~\ref{tab:lean-map} lists each major theorem alongside its Lean identifier and its
+verified axiom footprint from \texttt{check\_axioms.lean}.
+
+\begin{table}[h]
+\centering
+\caption{Summary of formally verified theorems in Lean~4.36.0 (\texttt{SSRK3}).}
+\label{tab:lean-map}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean Identifier & Axioms \\
+\midrule
+Case 2 cert ($1{,}047$ leaves) & \texttt{PureCertS2.s2\_cert\_ok} & \emph{none} (\texttt{decide +kernel}) \\
+Lemma~\ref{lem:M3-int}(1) & \texttt{SSRK3.M3\_is\_int} & \texttt{propext, choice, Quot.sound} \\
+Lemma~\ref{lem:M3-int}(2) & \texttt{SSRK3.M3\_even\_parity\_div\_65536} & \texttt{propext, choice, Quot.sound} \\
+Lemma~\ref{lem:degen} & \texttt{SSRK3.k3\_degenerate\_lower\_bound} & \texttt{propext, choice, Quot.sound} \\
+Theorem~\ref{thm:phi3-max} & \texttt{SSRK3.Phi3\_global\_max\_exact} & \texttt{propext, choice, Quot.sound} \\
+Theorem~\ref{thm:k3-main}(1) & \texttt{SSRK3.k3\_lower\_bound\_all\_n} & \texttt{propext, choice, Quot.sound} \\
+Theorem~\ref{thm:k3-main}(2) & \texttt{SSRK3.k3\_asymptotic\_sharp\_floor} & \texttt{propext, choice, Quot.sound} \\
+Theorem~\ref{thm:k3-main}(3) & \texttt{SSRK3.k3\_lower\_bound\_even\_parity} & \texttt{propext, choice, Quot.sound} \\
+Lemma~\ref{lem:parseval-int}(2) & \texttt{SSRK3.all\_m\_half\_norm\_is\_int} & \texttt{propext, choice, Quot.sound} \\
+Theorem~\ref{thm:allk-parseval} & \texttt{SSRK3.all\_k\_parseval\_lower\_bound} & \texttt{propext, choice, Quot.sound} \\
+Lemma~\ref{lem:even-2adic} & \texttt{SSRK3.prod\_signed\_sqrt\_even\_sum\_div} & \texttt{propext, choice, Quot.sound} \\
+Lemma~\ref{lem:even-2adic} (half) & \texttt{SSRK3.all\_m\_even\_parity\_half\_norm\_div} & \texttt{propext, choice, Quot.sound} \\
+Theorem~\ref{thm:allk-even} & \texttt{SSRK3.all\_k\_parseval\_even\_parity\_lower\_bound} & \texttt{propext, choice, Quot.sound} \\
+Theorem~\ref{thm:spread} & \texttt{SSRK3.k3\_spread\_lower\_bound} & \texttt{propext, choice, Quot.sound} \\
+Corollary~\ref{cor:spread-even} & \texttt{SSRK3.k3\_spread\_even\_parity\_lower\_bound} & \texttt{propext, choice, Quot.sound} \\
+Proposition~\ref{prop:spread-count} & \texttt{SSRK3.all\_k\_spread\_collapsed\_count} & \texttt{propext, choice, Quot.sound} \\
+Lemma~\ref{lem:quarter-int} & \texttt{SSRK3.quarter\_norm\_is\_int} & \texttt{propext, choice, Quot.sound} \\
+Corollary~\ref{cor:subfield-even} (div) & \texttt{SSRK3.quarter\_norm\_even\_parity\_div} & \texttt{propext, choice, Quot.sound} \\
+Theorem~\ref{thm:subfield} & \texttt{SSRK3.all\_k\_subfield\_collapse\_lower\_bound} & \texttt{propext, choice, Quot.sound} \\
+Equation~\eqref{eq:subfield-k3} & \texttt{SSRK3.k3\_subfield\_collapse\_lower\_bound} & \texttt{propext, choice, Quot.sound} \\
+Corollary~\ref{cor:subfield-even} (all-$k$) & \texttt{SSRK3.all\_k\_subfield\_even\_parity\_lower\_bound} & \texttt{propext, choice, Quot.sound} \\
+Corollary~\ref{cor:subfield-even} ($k=3$) & \texttt{SSRK3.k3\_subfield\_even\_parity\_lower\_bound} & \texttt{propext, choice, Quot.sound} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Notably, the Case~2 certificate \texttt{SSRK3.PureCertS2} imports \emph{no} Mathlib modules
+and is verified by pure kernel reduction (\texttt{by decide +kernel}), avoiding
+\texttt{native\_decide} (\texttt{Lean.ofReduceBool}) and \texttt{Lean.trustCompiler}.
+Automated checks confirm zero occurrences of \texttt{sorry}, \texttt{admit}, or
+\texttt{native\_decide} across the entire repository.
+
+%-------------------------------------------------------------------------------
+\begin{thebibliography}{9}
+
+\bibitem{ABKPM09}
+E.~Allender, P.~B\"urgisser, J.~Kjeldgaard-Pedersen, and P.~B.~Miltersen,
+\emph{On the complexity of numerical analysis},
+SIAM J.\ Comput.\ \textbf{38} (2009), no.~5, 1987--2006.
+
+\bibitem{Besevic2026SSR}
+I.~Besevic,
+\emph{Breaking the Linear-Ansatz Barrier for the Sum-of-Square-Roots Problem},
+Preprint (2026).
+
+\bibitem{BFMS00}
+C.~Burnikel, R.~Fleischer, K.~Mehlhorn, and S.~Schirra,
+\emph{A strong and easily computable separation bound for arithmetic expressions involving radicals},
+Algorithmica \textbf{27} (2000), no.~1, 87--99.
+
+\bibitem{GGJ76}
+M.~R.~Garey, R.~L.~Graham, and D.~S.~Johnson,
+\emph{Some NP-complete geometric problems},
+Proc.\ 8th Annual ACM Symposium on Theory of Computing (STOC), 1976, pp.~10--22.
+
+\bibitem{QianWang06}
+J.~Qian and C.~A.~Wang,
+\emph{How much precision is needed to compare two sums of square roots of integers?},
+Inform.\ Process.\ Lett.\ \textbf{100} (2006), no.~5, 194--198.
+
+\end{thebibliography}
+
+\end{document}
